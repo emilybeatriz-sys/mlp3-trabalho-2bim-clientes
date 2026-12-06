@@ -28,9 +28,9 @@ O trabalho foi desenvolvido individualmente. Por isso, as quatro partes são da 
 | Tema | Como foi aplicado | Onde está no código |
 | --- | --- | --- |
 | Classes de manipulação de dados de BD | A entidade `Cliente` (id e nome) é mapeada com JPA (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`, `@Column`). O `ClienteRepository` estende `JpaRepository`, então já entrega `save`, `findById`, `findAll` e `deleteById` sem escrever nenhum método. O Hibernate cria a tabela `cliente` sozinho (`ddl-auto=update`). O MySQL roda no Docker. | `src/main/java/com/example/aula/Cliente.java`, `ClienteRepository.java`, `src/main/resources/application.properties`, `docker-compose.yml` |
-| Interface web | O navegador faz a requisição para `/clientes`. O `ClienteController` (Spring MVC) recebe, chama o `ClienteService` e devolve a página `clientes.html`. O Thymeleaf monta a página com os dados (`th:each`, `th:text`). O formulário envia o campo `nome` (`@RequestParam`) e o id vem na URL (`@PathVariable`). Depois de salvar ou excluir, o controller faz `redirect` (padrão Post/Redirect/Get), então apertar F5 não salva de novo. Mensagens de erro voltam para a página no atributo `erro`. | `src/main/java/com/example/aula/ClienteController.java` e `src/main/resources/templates/clientes.html` |
+| Interface web | O navegador faz a requisição para `/clientes`. O `ClienteController` (Spring MVC) recebe, chama o `ClienteService` e devolve a página `clientes.html`. O Thymeleaf monta a página com os dados (`th:each`, `th:text`). O formulário envia o campo `nome` (`@RequestParam`) e o id vem na URL (`@PathVariable`). Depois de salvar ou excluir, o controller faz `redirect` (padrão Post/Redirect/Get), então apertar F5 não salva de novo. Mensagens de erro voltam para a página no atributo `erro`. A página tem estilo próprio em CSS, com cabeçalho, cards, tabela listrada e botões coloridos. | `src/main/java/com/example/aula/ClienteController.java` e `src/main/resources/templates/clientes.html` |
 | Padrões de projeto e boas práticas | **Padrão Strategy:** cada regra de validação é uma classe pequena que implementa a interface `RegraDeNome`. As regras são `NomeObrigatorio`, `NomeMinimo` e `NomeSemNumeros`. O Spring entrega ao `ClienteService` todas as classes `@Component` que implementam `RegraDeNome`, e o serviço aplica todas sem saber quais são. **Por quê:** antes, a regra "nome obrigatório" ficava só no HTML (`required`). Ela não valia para uma requisição direta ao servidor e só podia ser testada com o servidor no ar. **O que melhorou:** para criar uma regra nova, basta uma classe nova, e o serviço não muda. As regras são testáveis sem a interface. **Boa prática:** separação em camadas. O controller cuida da tela, o serviço cuida das regras e o repositório cuida do banco. O controller não chama mais o repositório. | `src/main/java/com/example/aula/RegraDeNome.java`, `NomeObrigatorio.java`, `NomeMinimo.java`, `NomeSemNumeros.java`, `ClienteService.java` |
-| Teste unitário | Testes com **JUnit 5** e **Mockito**. `RegrasDeNomeTest` testa cada regra sozinha, sem Spring e sem banco: recusa nome vazio, nome com 2 letras e nome com números, e aceita nomes válidos. `ClienteServiceTest` testa o serviço com um repositório simulado (`mock`): salva um cliente novo com o nome sem espaços, não salva quando o nome é inválido (`verify` com `never`) e altera o nome de um cliente existente. `ClienteRepositoryTest` testa o repositório com o MySQL de verdade: salva, lista e exclui. O `@Transactional` desfaz as alterações no fim de cada teste. Para rodar: `./mvnw test`. | `src/test/java/com/example/aula/RegrasDeNomeTest.java`, `ClienteServiceTest.java`, `ClienteRepositoryTest.java` |
+| Teste unitário | Testes com **JUnit 5** e **Mockito**. `RegrasDeNomeTest` testa cada regra sozinha, sem Spring e sem banco: recusa nome vazio, nome com 2 letras e nome com números, e aceita nomes válidos. `ClienteServiceTest` testa o serviço com um repositório simulado (`mock`): salva um cliente novo com o nome sem espaços, não salva quando o nome é inválido (`verify` com `never`) e altera o nome de um cliente existente. `ClienteRepositoryTest` testa o repositório com o MySQL de verdade: salva, lista e exclui. O `@Transactional` desfaz as alterações no fim de cada teste. Para rodar: `mvn test`. | `src/test/java/com/example/aula/RegrasDeNomeTest.java`, `ClienteServiceTest.java`, `ClienteRepositoryTest.java` |
 
 ## Tecnologias
 
@@ -39,20 +39,19 @@ O trabalho foi desenvolvido individualmente. Por isso, as quatro partes são da 
 - MySQL 8.0 (em Docker, com Docker Compose)
 - Interface: Spring MVC com Thymeleaf
 - JUnit 5 e Mockito para testes
-- Maven (`./mvnw`)
+- Maven
 - GitHub e GitHub Codespaces
 
 ## Estrutura do projeto
 
 ```text
 repositorio/
-├── .devcontainer/
-│   └── devcontainer.json        (ambiente do Codespaces: Java 17, Maven e Docker)
 ├── .gitignore
 ├── README.md
 └── aula/
     ├── docker-compose.yml
     ├── pom.xml
+    ├── docs/                    (capturas de tela)
     └── src/
         ├── main/
         │   ├── java/com/example/aula/
@@ -77,21 +76,19 @@ repositorio/
 
 ## Como foi realizado
 
-1. **Planejamento:** o trabalho foi feito individualmente. Mesmo assim, seguiu o fluxo do guia: o projeto inicial (tema Dados) foi enviado ao `main`, e cada parte seguinte foi desenvolvida na sua própria branch (`interface`, `padroes`, `testes`) e juntada ao `main` por Pull Request. As partes foram feitas na ordem em que uma depende da outra.
-2. **Desenvolvimento:** a entidade escolhida foi `Cliente`, a do guia, por ser simples e cobrir bem os quatro temas. A interface web foi escolhida porque roda no navegador, sem instalar nada. O desenvolvimento foi no GitHub Codespaces, com o MySQL no Docker. Foi incluído um `devcontainer.json` para o Codespace já abrir com Java 17, Maven e Docker, sem configuração manual. As regras de validação saíram do HTML e foram para o serviço, com o padrão Strategy, para valerem em qualquer caminho e poderem ser testadas sem o servidor.
+1. **Planejamento:** o trabalho foi feito individualmente. Mesmo assim, seguiu o fluxo do guia: o projeto inicial (tema Dados) foi enviado ao `main`, e cada parte seguinte foi desenvolvida na sua própria branch (`interface`, `padroes`, `testes`) e juntada ao `main` por Pull Request. Depois, os ajustes finais também entraram por branch e Pull Request: `css` (estilo da página) e `ajuste-redirect` (configuração para o Codespaces). As partes foram feitas na ordem em que uma depende da outra.
+2. **Desenvolvimento:** a entidade escolhida foi `Cliente`, a do guia, por ser simples e cobrir bem os quatro temas. A interface web foi escolhida porque roda no navegador, sem instalar nada. O desenvolvimento foi no GitHub Codespaces, com o MySQL no Docker. O Codespace usa o ambiente padrão do GitHub, que já traz Java, Maven e Docker. As regras de validação saíram do HTML e foram para o serviço, com o padrão Strategy, para valerem em qualquer caminho e poderem ser testadas sem o servidor.
 3. **Dificuldades:**
-   - Na primeira execução, a aplicação falhou com `Communications link failure`. O MySQL ainda não tinha terminado de subir no Docker. Foi resolvido esperando cerca de 20 segundos depois do `docker compose up -d` antes de rodar a aplicação.
-   - Os comandos `./mvnw` davam erro de arquivo não encontrado, porque o terminal abria na raiz do repositório e não na pasta `aula`. Foi resolvido rodando `cd aula` antes.
-   - Ao alterar um cliente, o servidor respondeu com erro 400. O campo do formulário estava com um `name` diferente do `@RequestParam`. Foi corrigido usando `name="nome"` nos dois lugares.
-   - Depois de criar o `ClienteService`, a aplicação não subia e mostrava `No qualifying bean of type ClienteService`. Faltava a anotação `@Service`. Com ela, o Spring passou a encontrar o serviço.
-   - O `ClienteRepositoryTest` falhava quando o banco estava desligado, enquanto os outros testes passavam. Isso ajudou a entender a diferença: os testes das regras e do serviço não dependem do banco (usam `new` e `mock`), e o do repositório depende.
+   - Um `devcontainer.json` personalizado fez o Codespace subir sem o Docker (`docker: command not found`). A configuração foi removida, e o ambiente padrão do Codespaces, que já tem Docker, resolveu.
+   - Na primeira execução, era preciso esperar o MySQL terminar de subir no Docker antes de rodar a aplicação. Sem isso, aparecia `Communications link failure`.
+   - Os comandos do Maven davam erro quando o terminal estava na raiz do repositório, e não na pasta `aula`. Foi resolvido rodando `cd aula` antes.
+   - Depois de salvar um cliente, o navegador era redirecionado para `localhost:8080`, que não existe fora do Codespace, e a página não abria. O Spring montava o endereço do redirect sem considerar o proxy do Codespaces. Foi resolvido com `server.forward-headers-strategy=framework` no `application.properties`, que faz o Spring usar o endereço real.
+   - A extensão de Java do VS Code pedia o Java 25 e mostrava um aviso. Como o projeto roda pelo Maven no terminal, o aviso não impediu a execução.
 4. **Aprendizados:** mapear uma tabela com JPA e usar o repositório sem escrever SQL. Ver no terminal o SQL que o Hibernate gera (`show-sql`). Ligar controller e página com Spring MVC e Thymeleaf, e usar o Post/Redirect/Get para não salvar duas vezes. Separar o código em camadas e entender por que regra de negócio não deve ficar só na tela. Usar o Strategy para deixar as regras trocáveis sem mexer no serviço. Testar com e sem banco, usando mocks para isolar a lógica.
 
 ## Como executar
 
-Ambiente: GitHub Codespaces. O repositório tem um `devcontainer.json`: ao criar o Codespace, ele já instala Java 17, Maven e Docker e gera o Maven Wrapper (`mvnw`). A primeira abertura leva alguns minutos.
-
-No terminal, dentro da pasta `aula`:
+Ambiente: GitHub Codespaces (o ambiente padrão já traz Java, Maven e Docker). Abra o repositório no Codespaces e rode, no terminal, um comando por vez:
 
 ```bash
 # 0. Entrar na pasta do projeto (o terminal abre na raiz do repositório)
@@ -101,13 +98,11 @@ cd aula
 docker compose up -d
 
 # 2. Rodar os testes
-./mvnw test
+mvn test
 
 # 3. Executar a aplicação
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
-
-Se o arquivo `mvnw` não existir, gere com `mvn -N wrapper:wrapper` dentro da pasta `aula`.
 
 Quando aparecer `Started AulaApplication`, abra a aba **PORTS**, porta 8080, e acesse `/clientes` no navegador.
 
@@ -119,7 +114,7 @@ Para conferir as validações:
 - `Ana` e depois alterar para `Ana Paula`: funciona.
 
 ## Demonstração
-PENDENTE
+
 ![Tela principal](aula/docs/tela-principal.png)
 
 ![Mensagem de validação](aula/docs/tela-erro.png)
