@@ -2,40 +2,134 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Clientes</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #F1F5F9;
+            color: #1E293B;
+        }
+        header {
+            background: #1D4ED8;
+            color: #FFFFFF;
+            padding: 20px 32px;
+        }
+        header h1 { margin: 0; font-size: 26px; }
+        header p { margin: 4px 0 0; font-size: 14px; color: #DBEAFE; }
+        main {
+            max-width: 820px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+        .card {
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+        .card h2 { margin: 0 0 16px; font-size: 18px; color: #1E3A8A; }
+        .erro {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FCA5A5;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+        form.novo { display: flex; gap: 10px; }
+        input[type="text"] {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #1D4ED8;
+            box-shadow: 0 0 0 3px #DBEAFE;
+        }
+        button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #FFFFFF;
+            background: #1D4ED8;
+        }
+        button:hover { background: #1E40AF; }
+        button.secundario { background: #64748B; }
+        button.secundario:hover { background: #475569; }
+        button.excluir { background: #DC2626; }
+        button.excluir:hover { background: #B91C1C; }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #1D4ED8;
+            color: #FFFFFF;
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+        td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; }
+        tr:nth-child(even) td { background: #F8FAFC; }
+        td form { display: flex; gap: 8px; margin: 0; }
+        .id { width: 60px; color: #64748B; }
+        .acoes { width: 100px; }
+        .vazio { text-align: center; color: #64748B; padding: 20px; }
+    </style>
 </head>
 <body>
-    <h1>Clientes</h1>
-    <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
+    <header>
+        <h1>Clientes</h1>
+        <p>Cadastro de clientes</p>
+    </header>
 
-    <form th:action="@{/clientes}" method="post">
-        <input type="text" name="nome" placeholder="Nome do cliente" required>
-        <button type="submit">Salvar</button>
-    </form>
+    <main>
+        <div class="card">
+            <h2>Novo cliente</h2>
+            <p class="erro" th:if="${erro}" th:text="${erro}"></p>
+            <form class="novo" th:action="@{/clientes}" method="post">
+                <input type="text" name="nome" placeholder="Nome do cliente" required>
+                <button type="submit">Salvar</button>
+            </form>
+        </div>
 
-    <table border="1" cellpadding="6">
-        <tr>
-            <th>ID</th>
-            <th>Nome</th>
-            <th>Ações</th>
-        </tr>
-        <tr th:each="cliente : ${clientes}">
-            <td th:text="${cliente.id}"></td>
-            <td>
-                <form th:action="@{/clientes/{id}(id=${cliente.id})}"
-                      method="post">
-                    <input type="text" name="nome"
-                           th:value="${cliente.nome}" required>
-                    <button type="submit">Alterar</button>
-                </form>
-            </td>
-            <td>
-                <form th:action="@{/clientes/{id}/excluir(id=${cliente.id})}"
-                      method="post">
-                    <button type="submit">Excluir</button>
-                </form>
-            </td>
-        </tr>
-    </table>
+        <div class="card">
+            <h2>Clientes cadastrados</h2>
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Ações</th>
+                </tr>
+                <tr th:if="${#lists.isEmpty(clientes)}">
+                    <td class="vazio" colspan="3">Nenhum cliente cadastrado.</td>
+                </tr>
+                <tr th:each="cliente : ${clientes}">
+                    <td class="id" th:text="${cliente.id}"></td>
+                    <td>
+                        <form th:action="@{/clientes/{id}(id=${cliente.id})}"
+                              method="post">
+                            <input type="text" name="nome"
+                                   th:value="${cliente.nome}" required>
+                            <button type="submit" class="secundario">Alterar</button>
+                        </form>
+                    </td>
+                    <td class="acoes">
+                        <form th:action="@{/clientes/{id}/excluir(id=${cliente.id})}"
+                              method="post">
+                            <button type="submit" class="excluir">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </main>
 </body>
 </html>
